@@ -1,0 +1,20 @@
+
+{
+  "name": "BARBI WORKSTATION",
+  "short_name": "BARBI",
+  "description": "Personal mobile development workstation",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
