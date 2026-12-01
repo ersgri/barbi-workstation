@@ -106,13 +106,19 @@ renderProjects();runCode();
   margin: 5px 0;
 }
 #barbi-ai-log {
-  height: 300px;
+  #barbi-ai-log {
+  height: 180px;
+  max-height: 180px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   background: #080909;
   border: 1px solid #44371f;
   border-radius: 10px;
   padding: 12px;
   margin: 12px 0;
+}
 }
 .barbi-msg {
   padding: 10px;
