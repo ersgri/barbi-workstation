@@ -74,4 +74,163 @@ function deleteProject(i){const list=getProjects();list.splice(i,1);localStorage
 function terminalCommand(){const input=$('terminalInput'),out=$('terminalOutput'),cmd=input.value.trim().toLowerCase();if(!cmd)return;let response='Comando non riconosciuto. Digita help.';if(cmd==='help')response='Comandi disponibili: help, date, projects, status, about, clear';else if(cmd==='date')response=new Date().toLocaleString('it-IT');else if(cmd==='projects')response='Progetti salvati: '+getProjects().length;else if(cmd==='status')response='BARBI WORKSTATION: ONLINE';else if(cmd==='about')response='Terminale dimostrativo. Non esegue comandi di sistema.';else if(cmd==='clear'){out.textContent='BARBI TERMINAL [DEMO] v3.0';input.value='';return;}out.textContent+='\n> '+input.value+'\n'+response;input.value='';out.scrollTop=out.scrollHeight;}
 renderProjects();runCode();
 </script>
+  
+<style>
+#barbi-ai {
+  background: #10110f;
+  border: 1px solid #b9944d66;
+  border-radius: 18px;
+  padding: 18px;
+  color: #f3e5c4;
+  margin: 20px 0;
+  font-family: Arial, sans-serif;
+}
+#barbi-ai h2 { color: #d5ae61; }
+#barbi-ai input, #barbi-ai textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #080909;
+  color: white;
+  border: 1px solid #80652f;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 6px 0;
+}
+#barbi-ai button {
+  background: linear-gradient(110deg,#e4c47f,#a47a35);
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-weight: bold;
+  color: #171107;
+  margin: 5px 0;
+}
+#barbi-ai-log {
+  height: 300px;
+  overflow-y: auto;
+  background: #080909;
+  border: 1px solid #44371f;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.barbi-msg {
+  padding: 10px;
+  border-radius: 9px;
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.barbi-user { background: #40331d; }
+.barbi-reply { background: #1b201a; }
+</style>
+
+<section id="barbi-ai">
+  <h2>◈ BARBI JARVIS AI</h2>
+  <p>Personal artificial intelligence interface</p>
+
+  <input
+    id="barbi-token"
+    type="password"
+    placeholder="Inserisci la tua password privata"
+    autocomplete="off"
+  >
+
+  <div id="barbi-ai-log">
+    <div class="barbi-msg barbi-reply">
+      BARBI ONLINE. In attesa del tuo comando.
+    </div>
+  </div>
+
+  <textarea
+    id="barbi-prompt"
+    rows="3"
+    placeholder="Scrivi un messaggio a BARBI..."
+  ></textarea>
+
+  <button onclick="barbiSend()">INVIA COMANDO →</button>
+  <button onclick="barbiClear()">NUOVA CHAT</button>
+</section>
+
+<script>
+const BARBI_API =
+  "https://barbi-jarvis-api.valentinobarbi6.workers.dev";
+
+let barbiHistory = [];
+
+function barbiMessage(text, type) {
+  const log = document.getElementById("barbi-ai-log");
+  const div = document.createElement("div");
+
+  div.className = "barbi-msg " +
+    (type === "user" ? "barbi-user" : "barbi-reply");
+
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function barbiSend() {
+  const input = document.getElementById("barbi-prompt");
+  const token = document.getElementById("barbi-token").value.trim();
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  if (!token) {
+    barbiMessage("Inserisci prima la password privata.", "ai");
+    return;
+  }
+
+  input.value = "";
+  barbiMessage(message, "user");
+
+  barbiHistory.push({
+    role: "user",
+    content: message
+  });
+
+  const loading = barbiMessage("BARBI sta elaborando...", "ai");
+
+  try {
+    const response = await fetch(BARBI_API + "/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        messages: barbiHistory.slice(-20)
+      })
+    });
+
+    const data = await response.json();
+    loading.remove();
+
+    if (!response.ok || data.error) {
+      throw new Error(data.error || "Errore del server");
+    }
+
+    barbiHistory.push({
+      role: "assistant",
+      content: data.reply
+    });
+
+    barbiMessage(data.reply, "ai");
+
+  } catch (error) {
+    barbiHistory.pop();
+    barbiMessage("ERRORE: " + error.message, "ai");
+  }
+}
+
+function barbiClear() {
+  barbiHistory = [];
+  document.getElementById("barbi-ai-log").innerHTML = "";
+  barbiMessage("Nuova sessione BARBI avviata.", "ai");
+}
+</script>
+
 </body></html>
